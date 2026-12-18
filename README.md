@@ -14,7 +14,7 @@ This template doesn't ship its own connector runtime code — it's a properties-
 
 - A Camunda 8.9+ cluster (SaaS or Self-Managed) with the Agentic AI connectors enabled.
 - A [CData Connect AI](https://www.cdata.com/connect/ai/) account with access to the MCP server.
-- A CData **ServiceAccount** (client ID + client secret) with the permissions your process needs, if you're using OAuth 2.0 authentication (the default).
+- A CData Connect AI **service account** (client ID + client secret) with the permissions your process needs, if you're using OAuth 2.0 authentication (the default). Create one in Connect AI under **Users → Service Accounts**.
 
 ## 1. Install the element template
 
@@ -49,8 +49,8 @@ The connector runtime itself (`io.camunda.agenticai:mcpremoteclient:1`) ships wi
 
 Under **Transport**, choose:
 
-- **Streamable HTTP** (default, recommended) — URL defaults to `https://mcp.cloud.cdata.com/mcp`.
-- **SSE** (legacy) — for servers that only support Server-Sent Events; URL typically ends in `/sse`.
+- **Streamable HTTP** (default) — URL defaults to `https://mcp.cloud.cdata.com/mcp`. Use this for CData Connect AI.
+- **SSE** (legacy) — CData Connect AI does not support SSE; this option is only for other MCP servers that require Server-Sent Events.
 
 Optionally set custom **HTTP headers** (as a FEEL map) and a request **timeout** (ISO-8601 duration, e.g. `PT30S`).
 
@@ -60,14 +60,21 @@ Under **Authentication**, choose one:
 
 | Type | What you need |
 |---|---|
-| None | Nothing — only use this if your MCP endpoint requires no auth. |
-| Basic | Username and password. |
-| Bearer token | A pre-issued bearer token. |
-| **OAuth 2.0 (default)** | Client ID and client secret from a CData **ServiceAccount**, plus optional audience/scopes. |
+| **OAuth 2.0 (default, recommended)** | Client ID and client secret from a CData Connect AI **service account**. |
+| Basic | Your CData Connect AI username (email) and a Personal Access Token (PAT) as the password. |
+| None / Bearer token | Not used with CData Connect AI. |
 
-The template pre-fills the OAuth 2.0 token endpoint (`https://cloud-login.cdata.com/oauth/token`) and defaults to sending credentials as a Basic Auth header (`BASIC_AUTH_HEADER`) — switch to `CREDENTIALS_BODY` if your setup requires client credentials in the request body instead.
+For OAuth 2.0 the template pre-fills everything except the client ID and secret:
 
-**Create the ServiceAccount in CData first** and grant it the permissions your process needs before filling in the Client ID / Client secret fields. Treat these as secrets — reference them via Camunda secrets (e.g. `secrets.CDATA_CLIENT_SECRET`) rather than pasting raw values.
+| Field | Pre-filled value | Why |
+|---|---|---|
+| OAuth 2.0 token endpoint | `https://cloud-login.cdata.com/oauth/token` | CData Connect AI's sign-in server. |
+| Audience | `https://cloud.cdata.com/api` | Requests a token that is valid for CData Connect AI. |
+| Client authentication | `CREDENTIALS_BODY` | CData Connect AI service accounts accept the client ID and secret only in the request body. `BASIC_AUTH_HEADER` is refused. |
+
+Leave these values as they are.
+
+**Create the service account in CData Connect AI first** and grant it the permissions your process needs before filling in the Client ID / Client secret fields. Treat these as secrets — reference them via Camunda secrets (e.g. `{{secrets.CDATA_CLIENT_ID}}` and `{{secrets.CDATA_CLIENT_SECRET}}`) rather than pasting raw values.
 
 ## 5. Choose a connector mode
 

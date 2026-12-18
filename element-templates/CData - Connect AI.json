@@ -2,7 +2,7 @@
     "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
     "name": "CData Connect AI",
     "id": "Template_1whtstx",
-    "version": 6,
+    "version": 7,
     "description": "Access CData Connect AI via MCP protocol",
     "documentationRef": "https://docs.camunda.io/docs/8.9/components/connectors/out-of-the-box-connectors/agentic-ai-mcp-remote-client-connector/",
     "category": {
@@ -444,7 +444,7 @@
         {
             "id": "data.transport.http.authentication.audience",
             "label": "Audience",
-            "description": "The unique identifier of the target API you want to access",
+            "description": "The API the token is issued for. Keep https://cloud.cdata.com/api for CData Connect AI.",
             "optional": true,
             "feel": "optional",
             "group": "authentication",
@@ -466,14 +466,15 @@
                     }
                 ]
             },
-            "type": "String"
+            "type": "String",
+            "value": "https://cloud.cdata.com/api"
         },
         {
             "id": "data.transport.http.authentication.clientAuthentication",
             "label": "Client authentication",
             "description": "Send client ID and client secret as Basic Auth request in the header, or as client credentials in the request body",
             "optional": false,
-            "value": "BASIC_AUTH_HEADER",
+            "value": "CREDENTIALS_BODY",
             "constraints": {
                 "notEmpty": true
             },
