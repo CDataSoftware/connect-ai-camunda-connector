@@ -64,15 +64,13 @@ Under **Authentication**, choose one:
 | Basic | Your CData Connect AI username (email) and a Personal Access Token (PAT) as the password. |
 | None / Bearer token | Not used with CData Connect AI. |
 
-For OAuth 2.0 the template pre-fills everything except the client ID and secret:
+For OAuth 2.0 the template pre-fills the token endpoint, so you only add the client ID and secret:
 
-| Field | Pre-filled value | Why |
+| Field | Value | Notes |
 |---|---|---|
-| OAuth 2.0 token endpoint | `https://cloud-login.cdata.com/oauth/token` | CData Connect AI's sign-in server. |
-| Audience | `https://cloud.cdata.com/api` | Requests a token that is valid for CData Connect AI. |
-| Client authentication | `CREDENTIALS_BODY` | CData Connect AI service accounts accept the client ID and secret only in the request body. `BASIC_AUTH_HEADER` is refused. |
-
-Leave these values as they are.
+| OAuth 2.0 token endpoint | `https://cloud-login.cdata.com/oauth/token` (pre-filled) | CData Connect AI's sign-in server. Leave as is. |
+| Audience | Leave blank | Optional. If you set it, use `https://cloud.cdata.com/api`. |
+| Client authentication | `BASIC_AUTH_HEADER` (default) | `CREDENTIALS_BODY` works too. |
 
 **Create the service account in CData Connect AI first** and grant it the permissions your process needs before filling in the Client ID / Client secret fields. Treat these as secrets — reference them via Camunda secrets (e.g. `{{secrets.CDATA_CLIENT_ID}}` and `{{secrets.CDATA_CLIENT_SECRET}}`) rather than pasting raw values.
 
